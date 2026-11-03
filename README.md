@@ -28,14 +28,26 @@ poppler, so nothing leaves the device.
 | **Video** — MP4, MKV, MOV, WebM, AVI, WMV, FLV, TS, M4V, 3GP, MPEG, OGV | any video container, or any audio format |
 | **Audio** — MP3, WAV, FLAC, AAC, OGG, M4A, Opus, WMA, AIFF | MP3, WAV, FLAC, AAC, OGG, M4A, Opus |
 | **Images** — JPG, PNG, GIF, BMP, WebP, TIFF, ICO, AVIF | any image format, or PDF |
-| **Documents** — PDF, Word (DOCX) | each other, both directions |
+| **Documents** — PDF, Word (DOCX), Markdown | Word ↔ PDF, Markdown → PDF |
 
 Two deliberate omissions. **A video will not give you a still image** — one
-arbitrary frame is rarely what anyone actually wanted. **Documents are Word and
-PDF only**, because those are the two conversions worth doing well.
+arbitrary frame is rarely what anyone actually wanted. **Markdown converts to
+PDF only** (not back to Word), because that is the one document conversion
+worth doing well beyond Word and PDF.
 
 The picker only ever offers conversions the engine can genuinely perform; a test
 asserts that, so the UI cannot drift ahead of the engine.
+
+## What's new
+
+- **Markdown support** — Markdown files convert to PDF, rendered with heading
+  and list structure instead of printing Markdown markers verbatim.
+- **PDF tools workspace** — a dedicated workspace for PDF-oriented conversions
+  alongside the main category flow.
+- **History workspace** — searchable local history of finished conversion jobs.
+- **Tab navigation** — the home screen now switches between the category flow,
+  PDF tools, Markdown tools and history with tabs.
+- **Theme refresh** — light-mode palette, serif headings and tightened spacing.
 
 ## How it is put together
 
@@ -150,8 +162,11 @@ engine/                  the native conversion engine (C++20)
 offlineconvertor/        the Flutter app
   lib/services/          the engine boundary (real FFI + a mock for UI work)
   lib/core/constants/    format catalogue — mirrors the engine's
+  lib/core/theme/        palette, spacing and typography
+  lib/core/models/       data models, incl. conversion history entry
   lib/providers/         the state machine for one conversion batch
   lib/features/home/     category → configure → progress → results
+  lib/features/home/widgets/design_pages.dart  PDF tools and history workspaces
   test/                  unit tests, plus tests that drive the real engine
   integration_test/      the same, on a device
 ```
