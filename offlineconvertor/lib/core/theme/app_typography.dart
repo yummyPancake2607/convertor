@@ -11,24 +11,27 @@ abstract final class AppTypography {
     return TextTheme(
       // Display / page titles
       headlineLarge: TextStyle(
-        fontSize: 26,
+        fontFamily: 'serif',
+        fontSize: 30,
         height: 1.25,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.4,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -0.5,
         color: primary,
       ),
       headlineMedium: TextStyle(
-        fontSize: 21,
+        fontFamily: 'serif',
+        fontSize: 24,
         height: 1.3,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.3,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -0.35,
         color: primary,
       ),
       headlineSmall: TextStyle(
-        fontSize: 17,
+        fontFamily: 'serif',
+        fontSize: 20,
         height: 1.35,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.2,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -0.15,
         color: primary,
       ),
       // Section headers / card titles
@@ -46,19 +49,19 @@ abstract final class AppTypography {
       ),
       // Body
       bodyLarge: TextStyle(
-        fontSize: 14,
+        fontSize: 16,
         height: 1.5,
         fontWeight: FontWeight.w400,
         color: primary,
       ),
       bodyMedium: TextStyle(
-        fontSize: 13,
+        fontSize: 15,
         height: 1.5,
         fontWeight: FontWeight.w400,
         color: secondary,
       ),
       bodySmall: TextStyle(
-        fontSize: 12,
+        fontSize: 13,
         height: 1.45,
         fontWeight: FontWeight.w400,
         color: secondary,
