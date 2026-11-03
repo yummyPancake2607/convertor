@@ -438,6 +438,8 @@ Error write_pdf(const DocumentContent& content, const string& path) {
             lines.push_back(line);
         }
         writer.add_text_lines(lines, 10);
+    } else if (content.is_markdown) {
+        writer.add_markdown_lines(content.lines);
     } else {
         writer.add_text_lines(content.lines, 11);
     }
