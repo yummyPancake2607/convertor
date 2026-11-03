@@ -270,7 +270,8 @@ abstract final class FormatCatalog {
     label: 'DOC',
     mediaType: MediaType.document,
     mimeType: 'application/msword',
-    description: 'Legacy binary Word. Not supported: needs a compound-file parser.',
+    description:
+        'Legacy binary Word. Not supported: needs a compound-file parser.',
     canRead: false,
     canWrite: false,
   );
@@ -315,7 +316,7 @@ abstract final class FormatCatalog {
     mimeType: 'text/markdown',
     aliases: <String>['markdown'],
     description: 'Markdown source.',
-    canRead: false,
+    canRead: true,
     canWrite: false,
   );
   static const FileFormat html = FileFormat(
@@ -360,7 +361,8 @@ abstract final class FormatCatalog {
     label: 'XLS',
     mediaType: MediaType.document,
     mimeType: 'application/vnd.ms-excel',
-    description: 'Legacy binary Excel. Not supported: needs a compound-file parser.',
+    description:
+        'Legacy binary Excel. Not supported: needs a compound-file parser.',
     canRead: false,
     canWrite: false,
   );
@@ -562,7 +564,8 @@ abstract final class FormatCatalog {
       MediaType.audio => _audioTargets,
       // An image converts to another image, or is wrapped into a PDF page.
       MediaType.image => <FileFormat>[..._imageTargets, pdf],
-      MediaType.document => _documentTargets,
+      MediaType.document =>
+        input.id == 'md' ? <FileFormat>[pdf] : _documentTargets,
       MediaType.unknown => const <FileFormat>[],
     };
 
