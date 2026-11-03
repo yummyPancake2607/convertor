@@ -132,6 +132,8 @@ void FormatCatalog::load_defaults() {
     register_format({"pdf",  "PDF",  "pdf",  MediaType::kDocument, {"application/pdf"}});
     register_format({"docx", "Word", "docx", MediaType::kDocument,
                      {"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}});
+    register_format({"md", "Markdown", "md", MediaType::kDocument,
+                     {"text/markdown", "text/x-markdown"}});
 
     // Conversion targets. This table is the engine's contract with the UI, so
     // it lists only pairs a converter genuinely implements.
@@ -174,6 +176,7 @@ void FormatCatalog::load_defaults() {
     // Documents convert between Word and PDF, in both directions.
     add_all({"pdf"}, {"docx"});
     add_all({"docx"}, {"pdf"});
+    add_all({"md"}, {"pdf"});
 }
 
 } // namespace convertor
