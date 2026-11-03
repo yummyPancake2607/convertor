@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/constants/format_catalog.dart';
 import '../core/utils/path_utils.dart';
 import '../models/conversion_job.dart';
+import '../models/conversion_history_entry.dart';
 import '../models/conversion_request.dart';
 import '../models/conversion_settings.dart';
 import '../models/file_format.dart';
@@ -67,6 +70,7 @@ class ConversionFlowProvider extends ChangeNotifier {
   }) : _service = conversionService,
        _fileSystem = fileSystem {
     _subscription = _service.updates.listen(_onUpdate);
+    _historyLoad = _restoreHistory();
   }
 
   final ConversionService _service;
@@ -75,6 +79,9 @@ class ConversionFlowProvider extends ChangeNotifier {
   static const Uuid _uuid = Uuid();
 
   late final StreamSubscription<JobProgressUpdate> _subscription;
+  late final Future<void> _historyLoad;
+  Future<void> _historyWrite = Future<void>.value();
+  static const String _historyStorageKey = 'conversion_history_v1';
 
   FlowStage _stage = FlowStage.chooseCategory;
   MediaType? _category;
@@ -87,6 +94,7 @@ class ConversionFlowProvider extends ChangeNotifier {
   final ConversionSettings _settings = const ConversionSettings();
 
   final List<ConversionJob> _jobs = <ConversionJob>[];
+  final List<ConversionHistoryEntry> _history = <ConversionHistoryEntry>[];
 
   bool _isPicking = false;
   String? _error;
@@ -100,6 +108,8 @@ class ConversionFlowProvider extends ChangeNotifier {
   List<StagedFile> get files => List<StagedFile>.unmodifiable(_files);
   FileFormat? get outputFormat => _outputFormat;
   List<ConversionJob> get jobs => List<ConversionJob>.unmodifiable(_jobs);
+  List<ConversionHistoryEntry> get history =>
+      List<ConversionHistoryEntry>.unmodifiable(_history);
   bool get isPicking => _isPicking;
   String? get error => _error;
 
@@ -127,16 +137,15 @@ class ConversionFlowProvider extends ChangeNotifier {
     if (usable.isEmpty) {
       final MediaType? c = _category;
       if (c == null) return const <FileFormat>[];
-      final List<FileFormat> readable = FormatCatalog.byMediaType(
-        c,
-      ).where((FileFormat f) => f.canRead).toList();
+      final List<FileFormat> readable = FormatCatalog.byMediaType(c)
+          .where((FileFormat f) => f.canRead)
+          .toList();
       if (readable.isEmpty) return const <FileFormat>[];
       return FormatCatalog.outputsFor(readable.first);
     }
 
-    Set<FileFormat> common = FormatCatalog.outputsFor(
-      usable.first.info.format!,
-    ).toSet();
+    Set<FileFormat> common = FormatCatalog.outputsFor(usable.first.info.format!)
+        .toSet();
     for (final StagedFile f in usable.skip(1)) {
       common = common.intersection(
         FormatCatalog.outputsFor(f.info.format!).toSet(),
@@ -156,21 +165,22 @@ class ConversionFlowProvider extends ChangeNotifier {
   int get cancelledCount =>
       _jobs.where((ConversionJob j) => j.status == JobStatus.cancelled).length;
 
-  bool get isConverting =>
-      _jobs.any((ConversionJob j) => !j.status.isTerminal);
+  bool get isConverting => _jobs.any((ConversionJob j) => !j.status.isTerminal);
 
   /// Overall progress across the batch, 0.0-1.0.
   double get overallProgress {
     if (_jobs.isEmpty) return 0;
     final double sum = _jobs.fold<double>(
       0,
-      (double s, ConversionJob j) => s + (j.status.isTerminal ? 1.0 : j.progress),
+      (double s, ConversionJob j) =>
+          s + (j.status.isTerminal ? 1.0 : j.progress),
     );
     return sum / _jobs.length;
   }
 
-  List<ConversionJob> get successfulJobs =>
-      _jobs.where((ConversionJob j) => j.status == JobStatus.completed).toList();
+  List<ConversionJob> get successfulJobs => _jobs
+      .where((ConversionJob j) => j.status == JobStatus.completed)
+      .toList();
 
   bool get hasSavableResults => successfulJobs.isNotEmpty;
 
@@ -211,8 +221,9 @@ class ConversionFlowProvider extends ChangeNotifier {
     int added = 0;
     try {
       final List<String> paths = await _fileSystem.pickFilesFor(category);
-      final Set<String> existing =
-          _files.map((StagedFile f) => f.info.path).toSet();
+      final Set<String> existing = _files
+          .map((StagedFile f) => f.info.path)
+          .toSet();
       final List<String> fresh = paths
           .where((String p) => p.isNotEmpty && !existing.contains(p))
           .toSet()
@@ -314,6 +325,33 @@ class ConversionFlowProvider extends ChangeNotifier {
     }
   }
 
+  /// Converts one file created by an in-app editor, such as a Markdown draft.
+  Future<void> convertPreparedFile(
+    FileInfo input,
+    FileFormat outputFormat,
+  ) async {
+    final FileFormat? sourceFormat = input.format;
+    if (sourceFormat == null ||
+        !input.isSupported ||
+        !FormatCatalog.outputsFor(sourceFormat).contains(outputFormat)) {
+      _error = 'This input and output format pair is not supported.';
+      notifyListeners();
+      return;
+    }
+
+    for (final ConversionJob job in _jobs) {
+      await _service.disposeJob(job.id);
+    }
+    _jobs.clear();
+    _files
+      ..clear()
+      ..add(StagedFile(id: _uuid.v4(), info: input));
+    _category = input.mediaType;
+    _outputFormat = outputFormat;
+    _error = null;
+    await startConversion();
+  }
+
   /// Stops everything still running or queued.
   Future<void> cancelAll() async {
     for (final ConversionJob job in _jobs) {
@@ -322,8 +360,9 @@ class ConversionFlowProvider extends ChangeNotifier {
   }
 
   Future<void> retryFailed() async {
-    final List<ConversionJob> failed =
-        _jobs.where((ConversionJob j) => j.status.canRetry).toList();
+    final List<ConversionJob> failed = _jobs
+        .where((ConversionJob j) => j.status.canRetry)
+        .toList();
     if (failed.isEmpty) return;
 
     _stage = FlowStage.converting;
@@ -390,12 +429,78 @@ class ConversionFlowProvider extends ChangeNotifier {
     if (index == -1) return;
 
     _jobs[index] = _jobs[index].applyUpdate(update);
+    final ConversionJob job = _jobs[index];
+    if (job.status.isTerminal) _recordHistory(job);
 
     // The batch is finished when nothing is left running or queued.
     if (_stage == FlowStage.converting && !isConverting) {
       _stage = FlowStage.results;
     }
     notifyListeners();
+  }
+
+  Future<void> _restoreHistory() async {
+    try {
+      final SharedPreferences preferences =
+          await SharedPreferences.getInstance();
+      final String? stored = preferences.getString(_historyStorageKey);
+      if (stored == null || stored.isEmpty) return;
+      final Object? decoded = jsonDecode(stored);
+      if (decoded is! List<Object?>) return;
+      for (final Object? item in decoded) {
+        if (item is! Map<String, dynamic>) continue;
+        try {
+          _history.add(ConversionHistoryEntry.fromJson(item));
+        } on Object {
+          // Ignore malformed entries and keep the rest of the local history.
+        }
+      }
+      _history.sort(
+        (ConversionHistoryEntry a, ConversionHistoryEntry b) =>
+            b.completedAt.compareTo(a.completedAt),
+      );
+      if (hasListeners) notifyListeners();
+    } on Object {
+      // History is an optional local convenience; conversion remains usable
+      // when platform storage is unavailable.
+    }
+  }
+
+  void _recordHistory(ConversionJob job) {
+    final ConversionHistoryEntry entry = ConversionHistoryEntry(
+      id: job.id,
+      fileName: job.fileName,
+      outputFileName: job.outputFileName,
+      outputFormat: job.outputFormat.badge,
+      inputSizeBytes: job.inputSizeBytes,
+      status: job.status,
+      completedAt: job.finishedAt ?? DateTime.now(),
+    );
+    _history.removeWhere((ConversionHistoryEntry item) => item.id == entry.id);
+    _history.insert(0, entry);
+    if (_history.length > 500) _history.removeRange(500, _history.length);
+    unawaited(_persistHistory());
+  }
+
+  Future<void> _persistHistory() {
+    _historyWrite = _historyWrite.then((_) async {
+      await _historyLoad;
+      try {
+        final SharedPreferences preferences =
+            await SharedPreferences.getInstance();
+        await preferences.setString(
+          _historyStorageKey,
+          jsonEncode(
+            _history
+                .map((ConversionHistoryEntry item) => item.toJson())
+                .toList(),
+          ),
+        );
+      } on Object {
+        // Do not let a storage error interrupt conversions.
+      }
+    });
+    return _historyWrite;
   }
 
   @override
