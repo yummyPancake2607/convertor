@@ -21,6 +21,10 @@ void test_format_catalog() {
     assert(catalog.can_convert("mp4", "mkv"));
     assert(catalog.can_convert("mp4", "mp3"));
     assert(!catalog.can_convert("mp4", "pdf"));
+    assert(catalog.can_convert("pdf", "docx"));
+    assert(catalog.can_convert("docx", "pdf"));
+    assert(catalog.can_convert("md", "pdf"));
+    assert(!catalog.can_convert("md", "docx"));
 
     auto ct = catalog.conversion_type_for("mp4", "mp3");
     assert(ct == ConversionType::kExtractAudio);
