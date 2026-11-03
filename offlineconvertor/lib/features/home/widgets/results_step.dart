@@ -66,8 +66,9 @@ class _ResultsStepState extends State<ResultsStep> {
     setState(() => _savingAll = true);
     for (final ConversionJob job in jobs) {
       if (_saved.contains(job.id)) continue;
-      final SaveOutcome outcome =
-          await context.read<ConversionFlowProvider>().saveResult(job);
+      final SaveOutcome outcome = await context
+          .read<ConversionFlowProvider>()
+          .saveResult(job);
       if (!mounted) return;
       if (outcome == SaveOutcome.saved) {
         setState(() => _saved.add(job.id));
@@ -84,8 +85,10 @@ class _ResultsStepState extends State<ResultsStep> {
     final ConversionFlowProvider flow = context.watch<ConversionFlowProvider>();
     final List<ConversionJob> jobs = flow.jobs;
     final List<ConversionJob> successful = flow.successfulJobs;
-    final bool simulated =
-        !context.read<ConversionService>().engineInfo.isNative;
+    final bool simulated = !context
+        .read<ConversionService>()
+        .engineInfo
+        .isNative;
 
     return Column(
       children: <Widget>[
@@ -142,15 +145,16 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool allGood = flow.failedCount == 0 && flow.cancelledCount == 0;
-    final Color accent =
-        allGood ? context.palette.success : context.palette.warning;
+    final Color accent = allGood
+        ? context.palette.success
+        : context.palette.warning;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: accent.withValues(alpha: 0.3)),
+        color: context.palette.surface,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: context.palette.border),
       ),
       child: Column(
         children: <Widget>[
@@ -159,7 +163,7 @@ class _Summary extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadius.xxl),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
             child: Icon(
               allGood ? Icons.check_rounded : Icons.warning_amber_rounded,
@@ -234,8 +238,9 @@ class _ResultRow extends StatelessWidget {
   final VoidCallback onSave;
 
   Future<void> _open(BuildContext context) async {
-    final OpenFileOutcome outcome =
-        await context.read<FileSystemService>().openFile(job.outputPath);
+    final OpenFileOutcome outcome = await context
+        .read<FileSystemService>()
+        .openFile(job.outputPath);
     if (!outcome.isSuccess && context.mounted) {
       context.showToast(
         outcome.message,
@@ -325,10 +330,7 @@ class _ResultRow extends StatelessWidget {
                           )
                         : OutlinedButton.icon(
                             onPressed: onSave,
-                            icon: const Icon(
-                              Icons.save_alt_rounded,
-                              size: 18,
-                            ),
+                            icon: const Icon(Icons.save_alt_rounded, size: 18),
                             label: const Text('Save'),
                           ),
                   ),
@@ -411,8 +413,8 @@ class _SaveBar extends StatelessWidget {
                     remaining <= 0
                         ? 'All saved'
                         : successful.length == 1
-                              ? 'Save file'
-                              : 'Save $remaining files',
+                        ? 'Save file'
+                        : 'Save $remaining files',
                   ),
                 ),
               ),

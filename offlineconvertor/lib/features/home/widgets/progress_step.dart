@@ -33,6 +33,37 @@ class ProgressStep extends StatelessWidget {
               AppSpacing.lg,
             ),
             children: <Widget>[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                color: context.palette.surfaceSunken,
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.circle, size: 7, color: context.palette.accent),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'LIBCONVERTOR.SO  ·  LOCAL PROCESSING',
+                        style: context.text.labelSmall?.copyWith(
+                          color: context.palette.accent,
+                          fontFamily: 'monospace',
+                          letterSpacing: 0.35,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${jobs.length} JOB${jobs.length == 1 ? '' : 'S'}',
+                      style: context.text.labelSmall?.copyWith(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               _OverallCard(flow: flow),
               const SizedBox(height: AppSpacing.xl),
               for (final ConversionJob job in jobs)
@@ -53,7 +84,8 @@ class _OverallCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int done = flow.completedCount + flow.failedCount + flow.cancelledCount;
+    final int done =
+        flow.completedCount + flow.failedCount + flow.cancelledCount;
     final int total = flow.jobs.length;
 
     return Container(
@@ -103,10 +135,7 @@ class _OverallCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Text('Converting', style: context.text.headlineSmall),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            '$done of $total finished',
-            style: context.text.bodyMedium,
-          ),
+          Text('$done of $total finished', style: context.text.bodyMedium),
         ],
       ),
     );
@@ -168,8 +197,7 @@ class _JobRow extends StatelessWidget {
                       JobStatus.queued => 'Waiting',
                       JobStatus.running => job.stage ?? 'Working',
                       JobStatus.completed => 'Done',
-                      JobStatus.failed =>
-                        job.error?.code.label ?? 'Failed',
+                      JobStatus.failed => job.error?.code.label ?? 'Failed',
                       JobStatus.cancelled => 'Cancelled',
                     },
                     maxLines: 1,

@@ -32,17 +32,71 @@ class ConfigureStep extends StatelessWidget {
               AppSpacing.lg,
             ),
             children: <Widget>[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                color: context.palette.surfaceSunken,
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.circle, size: 7, color: context.palette.accent),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'LOCAL ENGINE  ·  ${files.length} FILE${files.length == 1 ? '' : 'S'} STAGED',
+                        style: context.text.labelSmall?.copyWith(
+                          color: context.palette.accent,
+                          fontFamily: 'monospace',
+                          letterSpacing: 0.35,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      flow.category?.engineName.toUpperCase() ?? 'READY',
+                      style: context.text.labelSmall?.copyWith(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'CONVERSION TARGET',
+                style: context.text.labelSmall?.copyWith(
+                  color: context.palette.textSecondary,
+                  fontFamily: 'serif',
+                  letterSpacing: 0.7,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
               _FormatSelector(flow: flow),
               const SizedBox(height: AppSpacing.xl),
               Row(
                 children: <Widget>[
                   Expanded(
-                    child: Text(
-                      '${files.length} file${files.length == 1 ? '' : 's'}'
-                      '  ·  ${Formatters.fileSize(flow.totalInputBytes)}',
-                      style: context.text.labelLarge?.copyWith(
-                        color: context.palette.textSecondary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'SOURCE FILES',
+                          style: context.text.labelSmall?.copyWith(
+                            color: context.palette.textSecondary,
+                            fontFamily: 'serif',
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          '${files.length} file${files.length == 1 ? '' : 's'}  ·  ${Formatters.fileSize(flow.totalInputBytes)}',
+                          style: context.text.labelLarge?.copyWith(
+                            color: context.palette.textSecondary,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   TextButton.icon(
