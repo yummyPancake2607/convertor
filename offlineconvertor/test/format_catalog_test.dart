@@ -67,14 +67,20 @@ void main() {
     test('documents offer Word and PDF only', () {
       // The app converts Word to PDF and PDF to Word; nothing else in the
       // document category is on offer, so nothing else may appear here.
-      expect(
-        FormatCatalog.outputsFor(FormatCatalog.pdf),
-        <FileFormat>[FormatCatalog.docx],
-      );
-      expect(
-        FormatCatalog.outputsFor(FormatCatalog.docx),
-        <FileFormat>[FormatCatalog.pdf],
-      );
+      expect(FormatCatalog.outputsFor(FormatCatalog.pdf), <FileFormat>[
+        FormatCatalog.docx,
+      ]);
+      expect(FormatCatalog.outputsFor(FormatCatalog.docx), <FileFormat>[
+        FormatCatalog.pdf,
+      ]);
+    });
+
+    test('Markdown converts to PDF only', () {
+      expect(FormatCatalog.md.canRead, isTrue);
+      expect(FormatCatalog.md.canWrite, isFalse);
+      expect(FormatCatalog.outputsFor(FormatCatalog.md), <FileFormat>[
+        FormatCatalog.pdf,
+      ]);
     });
 
     test('never offers a no-op conversion', () {
