@@ -173,6 +173,84 @@ void PdfWriter::add_text_lines(const vector<string>& lines, int font_size) {
     flush_page();
 }
 
+void PdfWriter::add_markdown_lines(const vector<string>& lines) {
+    const double top = height_ - margin_;
+    double y = top;
+    ostringstream content;
+    bool page_open = false;
+    bool in_code = false;
+
+    auto flush_page = [&]() {
+        if (!page_open) return;
+        Page page;
+        page.content = content.str();
+        pages_.push_back(move(page));
+        content.str("");
+        content.clear();
+        page_open = false;
+    };
+
+    for (const string& source : lines) {
+        string line = source;
+        int font_size = in_code ? 10 : 11;
+        const char* font = "/F1";
+        size_t indent = 0;
+
+        if (line.rfind("```", 0) == 0 || line.rfind("~~~", 0) == 0) {
+            in_code = !in_code;
+            y -= 8;
+            continue;
+        }
+
+        if (!in_code) {
+            size_t hashes = 0;
+            while (hashes < line.size() && hashes < 6 && line[hashes] == '#') ++hashes;
+            if (hashes > 0 && hashes < line.size() && line[hashes] == ' ') {
+                line = line.substr(hashes + 1);
+                font_size = max(14, 24 - static_cast<int>(hashes) * 2);
+                font = "/F2";
+                y -= 4;
+            } else if (line.rfind("- ", 0) == 0 || line.rfind("* ", 0) == 0 ||
+                       line.rfind("+ ", 0) == 0) {
+                line = string("\x95  ") + line.substr(2);
+                indent = 2;
+            } else if (line.rfind("> ", 0) == 0) {
+                line = "  " + line.substr(2);
+                indent = 2;
+            } else if (line == "---" || line == "***" || line == "___") {
+                y -= 10;
+                continue;
+            }
+        }
+
+        if (line.empty()) {
+            y -= in_code ? 4 : 8;
+            continue;
+        }
+
+        const double usable_width = width_ - 2 * margin_ - indent * font_size * 0.52;
+        const size_t max_chars = static_cast<size_t>(
+            usable_width / (font_size * kAvgCharWidth));
+        const vector<string> pieces = wrap_line(line, max_chars);
+        const double leading = font_size * 1.38;
+        for (const string& piece : pieces) {
+            if (y < margin_ + leading) {
+                flush_page();
+                y = top;
+            }
+            page_open = true;
+            content << "BT " << font << " " << font_size << " Tf "
+                    << margin_ + indent * font_size * 0.52 << " " << y
+                    << " Td (" << pdf_escape(piece) << ") Tj ET\n";
+            y -= leading;
+        }
+        if (font == string("/F2")) y -= 4;
+    }
+
+    if (!page_open && pages_.empty()) page_open = true;
+    flush_page();
+}
+
 void PdfWriter::add_jpeg_page(const string& jpeg_data, int width, int height) {
     if (jpeg_data.empty() || width <= 0 || height <= 0) return;
 
@@ -213,6 +291,8 @@ Error PdfWriter::save(const string& output_path) {
     add_object("");  // 2: page tree
     add_object("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
                "/Encoding /WinAnsiEncoding >>");  // 3: font
+    add_object("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
+               "/Encoding /WinAnsiEncoding >>");  // 4: bold font
 
     vector<int> page_object_numbers;
     page_object_numbers.reserve(pages_.size());
@@ -236,7 +316,7 @@ Error PdfWriter::save(const string& output_path) {
 
         ostringstream page_obj;
         page_obj << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "
-                 << width_ << " " << height_ << "] /Resources << /Font << /F1 3 0 R >>";
+                 << width_ << " " << height_ << "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>";
         if (image_obj) page_obj << " /XObject << /Im0 " << image_obj << " 0 R >>";
         page_obj << " >> /Contents " << content_obj << " 0 R >>";
         page_object_numbers.push_back(add_object(page_obj.str()));

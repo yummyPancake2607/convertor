@@ -20,6 +20,10 @@ public:
     /// Flows lines onto as many pages as needed, wrapping over-long ones.
     void add_text_lines(const std::vector<std::string>& lines, int font_size = 11);
 
+    /// Renders common Markdown structure (headings, lists, blockquotes and
+    /// fenced code blocks) with a matching PDF text hierarchy.
+    void add_markdown_lines(const std::vector<std::string>& lines);
+
     /// Appends one page holding a JPEG scaled to fit, preserving aspect ratio.
     void add_jpeg_page(const std::string& jpeg_data, int width, int height);
 
