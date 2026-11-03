@@ -19,6 +19,10 @@ struct DocumentContent {
     /// Spreadsheet targets use this to keep the grid instead of flattening it.
     std::vector<std::vector<std::string>> rows;
 
+    /// Set by the Markdown reader so PDF output can apply heading and list
+    /// layout instead of printing Markdown marker characters verbatim.
+    bool is_markdown = false;
+
     bool is_table() const { return !rows.empty(); }
     bool empty() const { return lines.empty() && rows.empty(); }
 };

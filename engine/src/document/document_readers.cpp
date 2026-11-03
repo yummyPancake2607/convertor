@@ -336,6 +336,8 @@ Error read_text(const string& path, const string& extension,
         return Error::success();
     }
 
+    if (extension == "md") out.is_markdown = true;
+
     if (extension == "csv") {
         for (const string& line : split_lines(doc.content())) {
             if (line.empty() && out.rows.empty()) continue;
@@ -360,7 +362,7 @@ bool can_read(const string& extension) {
     // Only the formats the app actually offers. Readers for the other office
     // and text formats exist below and still work, but nothing routes to them
     // while Word and PDF are the only documents on offer.
-    static const char* kReadable[] = {"pdf", "docx"};
+    static const char* kReadable[] = {"pdf", "docx", "md"};
     return any_of(begin(kReadable), end(kReadable),
                   [&](const char* e) { return extension == e; });
 }
