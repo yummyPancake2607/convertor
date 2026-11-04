@@ -43,59 +43,6 @@ class CategoryStep extends StatelessWidget {
           ),
           children: <Widget>[
             Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: palette.surfaceSunken,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: palette.accentSubtle,
-                      borderRadius: BorderRadius.circular(AppRadius.xs),
-                    ),
-                    child: Icon(
-                      Icons.verified_user_outlined,
-                      size: 18,
-                      color: palette.accent,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Text(
-                              '100% Offline & Private',
-                              style: context.text.titleSmall,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Icon(
-                              Icons.circle,
-                              size: 6,
-                              color: palette.accent,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'Files never leave your device. Conversion runs locally on your device.',
-                          style: context.text.bodySmall?.copyWith(height: 1.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,

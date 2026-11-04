@@ -31,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final ConversionFlowProvider flow = context.watch<ConversionFlowProvider>();
     final FlowStage stage = flow.stage;
-    final bool workflowActive = stage != FlowStage.chooseCategory && _tab == 1;
+    final bool workflowActive = stage != FlowStage.chooseCategory && _tab == 0;
     final int selectedTab = _tab;
 
     // Android's back gesture should step back through the flow rather than
@@ -62,97 +62,14 @@ class _HomeScreenState extends State<HomeScreen> {
               const _BrandMark(),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: stage == FlowStage.chooseCategory
-                    ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Text(
-                                'Convertor',
-                                style: context.text.titleMedium?.copyWith(
-                                  fontFamily: 'serif',
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                _sectionFor(stage, _tab),
-                                style: context.text.labelSmall?.copyWith(
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            children: <Widget>[
-                              Icon(
-                                Icons.circle,
-                                size: 6,
-                                color: context.palette.accent,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                '100% OFFLINE',
-                                style: context.text.labelSmall?.copyWith(
-                                  color: context.palette.accent,
-                                  fontFamily: 'monospace',
-                                  fontSize: 10,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Text(
-                                'Convertor',
-                                style: context.text.titleMedium?.copyWith(
-                                  fontFamily: 'serif',
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                _sectionFor(stage, _tab),
-                                style: context.text.labelSmall?.copyWith(
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            children: <Widget>[
-                              Icon(
-                                Icons.circle,
-                                size: 6,
-                                color: context.palette.accent,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                '100% OFFLINE',
-                                style: context.text.labelSmall?.copyWith(
-                                  color: context.palette.accent,
-                                  fontFamily: 'monospace',
-                                  fontSize: 10,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                child: Text(
+                  'Convertor',
+                  style: context.text.titleMedium?.copyWith(
+                    fontFamily: 'serif',
+                    fontSize: 19,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ),
             ],
           ),
@@ -168,16 +85,9 @@ class _HomeScreenState extends State<HomeScreen> {
               children: <Widget>[...previous, ?current],
             ),
             child: switch (selectedTab) {
-              0 => CategoryStep(
-                key: const ValueKey<String>('home'),
-                onCategoryPicked: () => setState(() => _tab = 1),
-              ),
-              2 => const PdfToolsWorkspace(key: ValueKey<String>('pdf-tools')),
-              3 => const MarkdownWorkspace(key: ValueKey<String>('markdown')),
-              4 => const HistoryWorkspace(key: ValueKey<String>('history')),
-              _ => switch (stage) {
+              0 => switch (stage) {
                 FlowStage.chooseCategory => const CategoryStep(
-                  key: ValueKey<String>('category'),
+                  key: ValueKey<String>('home'),
                 ),
                 FlowStage.configure => const ConfigureStep(
                   key: ValueKey<String>('configure'),
@@ -189,6 +99,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   key: ValueKey<String>('results'),
                 ),
               },
+              1 => const PdfToolsWorkspace(key: ValueKey<String>('pdf-tools')),
+              2 => const MarkdownWorkspace(key: ValueKey<String>('markdown')),
+              3 => const HistoryWorkspace(key: ValueKey<String>('history')),
+              _ => const SizedBox.shrink(),
             },
           ),
         ),
@@ -200,11 +114,6 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
               label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.swap_horiz),
-              selectedIcon: Icon(Icons.swap_horiz),
-              label: 'Convert',
             ),
             NavigationDestination(
               icon: Icon(Icons.picture_as_pdf_outlined),
@@ -227,16 +136,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  static String _sectionFor(FlowStage stage, int tab) {
-    if (stage != FlowStage.chooseCategory && tab == 1) return 'Convert';
-    return switch (tab) {
-      2 => 'Pdf Tools',
-      3 => 'Markdown',
-      4 => 'History',
-      1 => 'Convert',
-      _ => 'Home',
-    };
-  }
 }
 
 class _BrandMark extends StatelessWidget {
